@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101019">
+  <meta name="description" content="Murmur is an iOS jailbreak tweak for translating and polishing selected text in place.">
+  <title>Murmur — text, in tune</title>
+  <style>
+    :root {
+      --ink: #f5f4f2;
+      --muted: #aaa8b8;
+      --soft: #777588;
+      --night: #101019;
+      --night-2: #171622;
+      --panel: rgba(31, 29, 45, 0.72);
+      --line: rgba(255, 255, 255, 0.12);
+      --aqua: #91f7d4;
+      --cyan: #65d7ff;
+      --violet: #9685ff;
+      --warm: #ffbf85;
+      --display: "Avenir Next", "SF Pro Display", "Helvetica Neue", sans-serif;
+      --body: "Avenir Next", "SF Pro Text", "Helvetica Neue", sans-serif;
+      --mono: "SFMono-Regular", "Cascadia Code", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 76% 10%, rgba(150, 133, 255, 0.2), transparent 27rem),
+        radial-gradient(circle at 13% 34%, rgba(101, 215, 255, 0.09), transparent 24rem),
+        var(--night);
+      font-family: var(--body);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      content: "";
+      opacity: 0.16;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.36'/%3E%3C/svg%3E");
+      mix-blend-mode: soft-light;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .shell { width: min(1160px, calc(100% - 48px)); margin: 0 auto; }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 88px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .wordmark {
+      display: inline-flex;
+      gap: 12px;
+      align-items: center;
+      font-family: var(--display);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+    }
+
+    .wordmark img { width: 34px; height: 34px; border-radius: 10px; box-shadow: 0 0 24px rgba(145, 247, 212, 0.25); }
+
+    .nav-links { display: flex; gap: 28px; color: var(--muted); font-size: 13px; }
+    .nav-links a { transition: color 180ms ease; }
+    .nav-links a:hover { color: var(--ink); }
+
+    .nav-cta,
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 44px;
+      padding: 0 18px;
+      border: 1px solid rgba(145, 247, 212, 0.46);
+      border-radius: 999px;
+      color: #10211d;
+      background: var(--aqua);
+      box-shadow: 0 8px 28px rgba(145, 247, 212, 0.12);
+      font-size: 13px;
+      font-weight: 700;
+      transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+    }
+
+    .nav-cta:hover,
+    .button:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(145, 247, 212, 0.2); }
+
+    .button.secondary { color: var(--ink); background: transparent; border-color: var(--line); box-shadow: none; }
+    .button.secondary:hover { background: rgba(255, 255, 255, 0.07); box-shadow: none; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(420px, 1.05fr);
+      gap: 72px;
+      align-items: center;
+      min-height: 710px;
+      padding: 82px 0 100px;
+    }
+
+    .eyebrow,
+    .kicker {
+      color: var(--aqua);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    h3,
+    p { margin-top: 0; }
+
+    h1 {
+      max-width: 670px;
+      margin-bottom: 26px;
+      font-family: var(--display);
+      font-size: clamp(54px, 7.5vw, 102px);
+      font-weight: 700;
+      letter-spacing: -0.09em;
+      line-height: 0.91;
+    }
+
+    h1 em { color: var(--aqua); font-style: normal; }
+
+    .hero-copy {
+      max-width: 500px;
+      margin-bottom: 34px;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.65;
+    }
+
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 24px;
+      margin-top: 46px;
+      color: var(--soft);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .hero-meta span::before { display: inline-block; width: 6px; height: 6px; margin: 0 8px 1px 0; border-radius: 50%; background: var(--violet); content: ""; }
+
+    .demo-wrap { position: relative; padding: 28px 0 22px 30px; }
+
+    .demo-wrap::before {
+      position: absolute;
+      top: 0;
+      right: -48px;
+      width: 230px;
+      height: 230px;
+      border: 1px solid rgba(145, 247, 212, 0.24);
+      border-radius: 50%;
+      content: "";
+    }
+
+    .demo-wrap::after {
+      position: absolute;
+      right: 20px;
+      bottom: 0;
+      width: 115px;
+      height: 115px;
+      border: 1px solid rgba(150, 133, 255, 0.24);
+      border-radius: 50%;
+      content: "";
+    }
+
+    .phone {
+      position: relative;
+      z-index: 1;
+      max-width: 520px;
+      min-height: 520px;
+      padding: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 32px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03));
+      box-shadow: 0 38px 90px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.14);
+      transform: rotate(2.4deg);
+    }
+
+    .phone-screen {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      min-height: 482px;
+      padding: 22px;
+      overflow: hidden;
+      border-radius: 21px;
+      background:
+        linear-gradient(180deg, rgba(15, 17, 33, 0.06) 0 44%, rgba(15, 17, 33, 0.88) 73%),
+        radial-gradient(circle at 72% 15%, rgba(101, 215, 255, 0.62), transparent 17rem),
+        linear-gradient(145deg, #33446b, #141422 66%);
+    }
+
+    .fake-status { display: flex; justify-content: space-between; margin-bottom: auto; color: rgba(255,255,255,0.62); font-family: var(--mono); font-size: 10px; }
+    .fake-post { max-width: 350px; margin: 0 0 24px 5px; color: rgba(255,255,255,0.72); font-size: 17px; line-height: 1.4; }
+
+    .popover {
+      padding: 17px;
+      border: 1px solid rgba(255,255,255,0.17);
+      border-radius: 19px;
+      background: rgba(30, 29, 39, 0.96);
+      box-shadow: 0 18px 44px rgba(0,0,0,0.35);
+      transform: translateY(8px);
+    }
+
+    .popover-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; color: var(--soft); font-family: var(--mono); font-size: 10px; text-transform: uppercase; }
+    .popover-top strong { color: var(--aqua); font-size: 11px; font-weight: 600; }
+    .source-line { margin-bottom: 12px; color: var(--muted); font-size: 13px; }
+    .result-line { padding-top: 12px; border-top: 1px solid var(--line); color: var(--cyan); font-size: 18px; font-weight: 700; line-height: 1.35; }
+    .result-line small { display: block; margin-bottom: 5px; color: var(--soft); font-family: var(--mono); font-size: 10px; font-weight: 400; text-transform: uppercase; }
+
+    .demo-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 15px; }
+    .demo-actions span { padding: 8px 10px; border-radius: 9px; color: var(--ink); background: rgba(255,255,255,0.08); font-size: 11px; text-align: center; }
+    .demo-actions span:first-child { color: #10211d; background: var(--aqua); }
+
+    .signal-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      padding: 22px 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .signal-bar div { color: var(--muted); font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+    .signal-bar strong { display: block; margin-bottom: 3px; color: var(--ink); font-family: var(--display); font-size: 17px; letter-spacing: -0.04em; text-transform: none; }
+
+    section { padding: 132px 0; }
+
+    .section-head { display: grid; grid-template-columns: 0.75fr 1.25fr; gap: 60px; margin-bottom: 54px; }
+    .section-head h2 { margin-bottom: 0; font-family: var(--display); font-size: clamp(38px, 5vw, 66px); letter-spacing: -0.08em; line-height: 0.98; }
+    .section-head p { max-width: 470px; margin: 6px 0 0; color: var(--muted); font-size: 17px; }
+
+    .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+    .feature {
+      min-height: 270px;
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.07), rgba(255,255,255,0.025));
+      transition: border-color 180ms ease, transform 180ms ease, background 180ms ease;
+    }
+
+    .feature:hover { border-color: rgba(145, 247, 212, 0.42); background: linear-gradient(145deg, rgba(145,247,212,0.1), rgba(255,255,255,0.03)); transform: translateY(-5px); }
+    .feature-index { color: var(--violet); font-family: var(--mono); font-size: 11px; }
+    .feature h3 { margin: 60px 0 10px; font-family: var(--display); font-size: 25px; letter-spacing: -0.06em; }
+    .feature p { margin-bottom: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+
+    .workflow { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: stretch; }
+
+    .workflow-card { padding: 34px; border-radius: 22px; background: var(--panel); border: 1px solid var(--line); }
+    .workflow-card h3 { margin: 10px 0 28px; font-family: var(--display); font-size: 30px; letter-spacing: -0.07em; }
+    .steps { display: grid; gap: 20px; }
+    .step { display: grid; grid-template-columns: 34px 1fr; gap: 13px; align-items: start; }
+    .step-number { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid rgba(145,247,212,0.4); border-radius: 50%; color: var(--aqua); font-family: var(--mono); font-size: 11px; }
+    .step strong { display: block; margin-bottom: 3px; color: var(--ink); font-size: 14px; }
+    .step span { display: block; color: var(--muted); font-size: 13px; }
+
+    .endpoint {
+      position: relative;
+      overflow: hidden;
+      padding: 34px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(150,133,255,0.28), rgba(40,37,72,0.5));
+      border: 1px solid rgba(150,133,255,0.32);
+    }
+
+    .endpoint::after { position: absolute; right: -55px; bottom: -72px; width: 230px; height: 230px; border: 1px solid rgba(145,247,212,0.25); border-radius: 50%; content: ""; }
+    .endpoint h3 { max-width: 330px; margin: 10px 0 16px; font-family: var(--display); font-size: 30px; letter-spacing: -0.07em; line-height: 1.08; }
+    .endpoint p { max-width: 390px; color: rgba(245,244,242,0.72); font-size: 14px; }
+    .code-pill { display: inline-flex; margin-top: 26px; padding: 9px 12px; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: var(--aqua); background: rgba(0,0,0,0.18); font-family: var(--mono); font-size: 11px; }
+
+    .companion { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 20px; align-items: stretch; }
+    .companion-copy { padding: 38px; border: 1px solid var(--line); border-radius: 22px; background: rgba(255,255,255,0.045); }
+    .companion-copy h2 { max-width: 520px; margin: 10px 0 18px; font-family: var(--display); font-size: clamp(34px, 4vw, 52px); letter-spacing: -0.08em; line-height: 1; }
+    .companion-copy p { max-width: 500px; margin-bottom: 26px; color: var(--muted); }
+    .companion-mark { display: flex; flex-direction: column; justify-content: space-between; min-height: 270px; padding: 30px; border-radius: 22px; background: linear-gradient(135deg, rgba(145,247,212,0.95), rgba(101,215,255,0.88)); color: #12201e; }
+    .companion-mark img { width: 64px; height: 64px; border-radius: 18px; box-shadow: 0 10px 30px rgba(5, 21, 28, 0.16); }
+    .companion-mark strong { display: block; margin-top: 16px; font-family: var(--display); font-size: 25px; letter-spacing: -0.07em; }
+    .companion-mark span { font-size: 13px; opacity: 0.72; }
+
+    .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .note { padding: 28px; border-top: 1px solid var(--line); }
+    .note h3 { margin-bottom: 9px; font-family: var(--display); font-size: 21px; letter-spacing: -0.05em; }
+    .note p { margin-bottom: 0; color: var(--muted); font-size: 14px; }
+
+    .final-cta { position: relative; padding: 72px 0 112px; text-align: center; }
+    .final-cta::before { position: absolute; top: 0; left: 50%; width: min(760px, 90vw); height: 1px; background: linear-gradient(90deg, transparent, rgba(145,247,212,0.5), transparent); content: ""; transform: translateX(-50%); }
+    .final-cta h2 { margin-bottom: 18px; font-family: var(--display); font-size: clamp(42px, 6vw, 76px); letter-spacing: -0.09em; line-height: 0.94; }
+    .final-cta p { max-width: 480px; margin: 0 auto 28px; color: var(--muted); }
+
+    footer { display: flex; justify-content: space-between; gap: 20px; padding: 24px 0 36px; border-top: 1px solid var(--line); color: var(--soft); font-family: var(--mono); font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; }
+    footer nav { display: flex; gap: 18px; }
+    footer a:hover { color: var(--ink); }
+
+    .reveal { animation: rise 760ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    .delay-1 { animation-delay: 120ms; }
+    .delay-2 { animation-delay: 220ms; }
+
+    @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 850px) {
+      .shell { width: min(100% - 32px, 620px); }
+      .nav-links { display: none; }
+      .hero { grid-template-columns: 1fr; gap: 38px; min-height: 0; padding: 76px 0 82px; }
+      .demo-wrap { padding-left: 0; }
+      .demo-wrap::before { right: -30px; }
+      .phone { transform: rotate(1deg); }
+      .signal-bar { grid-template-columns: repeat(2, 1fr); row-gap: 22px; }
+      section { padding: 88px 0; }
+      .section-head { grid-template-columns: 1fr; gap: 18px; margin-bottom: 32px; }
+      .feature-grid, .workflow, .companion, .notes { grid-template-columns: 1fr; }
+      .feature { min-height: 0; }
+      .feature h3 { margin-top: 42px; }
+      .companion-mark { min-height: 220px; }
+    }
+
+    @media (max-width: 480px) {
+      h1 { font-size: 60px; }
+      .nav { height: 74px; }
+      .nav-cta { min-height: 38px; padding: 0 13px; font-size: 11px; }
+      .hero-copy { font-size: 16px; }
+      .phone { min-height: 430px; padding: 12px; border-radius: 23px; }
+      .phone-screen { min-height: 402px; padding: 14px; border-radius: 15px; }
+      .fake-post { font-size: 14px; }
+      .result-line { font-size: 16px; }
+      .workflow-card, .endpoint, .companion-copy { padding: 25px; }
+      footer { flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="shell nav">
+    <a class="wordmark" href="#top" aria-label="Murmur home">
+      <img src="assets/murmur-icon.png" alt="">
+      <span>Murmur</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a href="#features">Features</a>
+      <a href="#workflow">How it works</a>
+      <a href="#companion">PopClip</a>
+    </nav>
+    <a class="nav-cta" href="https://havoc.app" target="_blank" rel="noreferrer">Get Murmur <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main id="top">
+    <section class="shell hero">
+      <div class="reveal">
+        <div class="eyebrow">iOS text intelligence / 01</div>
+        <h1>Make every sentence <em>sound right.</em></h1>
+        <p class="hero-copy">Murmur brings translation and polishing to the text you already selected. One tap from the iOS edit menu, a focused result, and a clean way to copy or replace.</p>
+        <div class="hero-actions">
+          <a class="button" href="https://havoc.app" target="_blank" rel="noreferrer">Find it on Havoc <span aria-hidden="true">↗</span></a>
+          <a class="button secondary" href="#workflow">See the flow <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-meta" aria-label="Compatibility summary">
+          <span>iOS 13+</span>
+          <span>Rootful · Rootless · RootHide</span>
+          <span>OpenAI-compatible</span>
+        </div>
+      </div>
+
+      <div class="demo-wrap reveal delay-1" aria-label="Murmur translation preview">
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="fake-status"><span>9:41</span><span>▮▮▮  Wi‑Fi  86%</span></div>
+            <p class="fake-post">A quiet idea can still travel far when the right words carry it.</p>
+            <div class="popover">
+              <div class="popover-top"><span>Murmur</span><strong>Translation ready</strong></div>
+              <div class="source-line">A quiet idea can still travel far…</div>
+              <div class="result-line"><small>Chinese · Simplified</small>一个安静的想法，也能借由恰当的文字走得很远。</div>
+              <div class="demo-actions"><span>Replace text</span><span>Change language</span><span>Copy translation</span><span>More</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="shell signal-bar" aria-label="Murmur highlights">
+      <div><strong>01</strong>One-tap menu action</div>
+      <div><strong>02</strong>Auto source detection</div>
+      <div><strong>03</strong>In-place replacement</div>
+      <div><strong>04</strong>Your endpoint, your key</div>
+    </div>
+
+    <section class="shell" id="features">
+      <div class="section-head">
+        <div class="kicker">What it does</div>
+        <div>
+          <h2>A small action with a wide vocabulary.</h2>
+          <p>Designed for the moment when a sentence is almost right — or written in a language you do not speak.</p>
+        </div>
+      </div>
+      <div class="feature-grid">
+        <article class="feature">
+          <div class="feature-index">01 / SMART MODE</div>
+          <h3>Translate or polish.</h3>
+          <p>Smart mode translates Chinese text and polishes English text. You can also choose Translate or Polish as the default action.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-index">02 / IN PLACE</div>
+          <h3>Keep the thought moving.</h3>
+          <p>Review the result in a top-down floating panel, copy it, change language, or replace the selected text without leaving the app.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-index">03 / YOUR AI</div>
+          <h3>Bring your endpoint.</h3>
+          <p>Use an OpenAI-compatible chat completions endpoint, custom model, and optional API key. Local or hosted — the choice is yours.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="shell" id="workflow">
+      <div class="section-head">
+        <div class="kicker">The flow</div>
+        <div>
+          <h2>Three taps from rough to ready.</h2>
+          <p>Murmur stays close to the text and keeps the decision in your hands.</p>
+        </div>
+      </div>
+      <div class="workflow">
+        <article class="workflow-card">
+          <div class="kicker">In any UIKit app</div>
+          <h3>From selection to final copy.</h3>
+          <div class="steps">
+            <div class="step"><span class="step-number">1</span><div><strong>Select text</strong><span>Use the normal iOS text selection handles.</span></div></div>
+            <div class="step"><span class="step-number">2</span><div><strong>Tap Murmur</strong><span>The panel opens immediately while your request runs.</span></div></div>
+            <div class="step"><span class="step-number">3</span><div><strong>Choose the finish</strong><span>Replace, change language, or copy the latest result.</span></div></div>
+          </div>
+        </article>
+        <article class="endpoint">
+          <div class="kicker">Configuration</div>
+          <h3>Automatic by default. Configurable when you need control.</h3>
+          <p>Choose a target language from the common language list, set Smart / Translate / Polish, and point Murmur at the AI service you trust.</p>
+          <span class="code-pill">POST /chat/completions</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="shell" id="companion">
+      <div class="companion">
+        <article class="companion-copy">
+          <div class="kicker">Same idea, on your Mac</div>
+          <h2>Meet MurmurClip for PopClip.</h2>
+          <p>Bring the same one-click translation and correction workflow to macOS. MurmurClip supports OpenAI-compatible services, local Ollama, and Anthropic Claude.</p>
+          <a class="button secondary" href="https://github.com/silentcloud/MurmurClip" target="_blank" rel="noreferrer">Explore MurmurClip <span aria-hidden="true">↗</span></a>
+        </article>
+        <a class="companion-mark" href="https://github.com/silentcloud/MurmurClip" target="_blank" rel="noreferrer" aria-label="Open MurmurClip on GitHub">
+          <img src="assets/murmur-icon.png" alt="">
+          <span><strong>MurmurClip</strong>PopClip extension · macOS 13+</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="shell">
+      <div class="section-head">
+        <div class="kicker">A clear boundary</div>
+        <div>
+          <h2>Private by configuration.</h2>
+          <p>Murmur does not choose an AI provider for you. You decide where selected text goes and which model processes it.</p>
+        </div>
+      </div>
+      <div class="notes">
+        <article class="note"><h3>Only on invocation</h3><p>Text is sent when you tap Murmur. The tweak does not run translation requests in the background.</p></article>
+        <article class="note"><h3>HTTPS for keys</h3><p>When an API key is configured, Murmur requires an HTTPS endpoint and sends it as a Bearer token.</p></article>
+        <article class="note"><h3>Custom by design</h3><p>Use a hosted provider, a compatible gateway, or a local endpoint that matches the chat completions response shape.</p></article>
+        <article class="note"><h3>Know your host</h3><p>Your endpoint receives the selected text. Review its retention and privacy policy before connecting it.</p></article>
+      </div>
+    </section>
+
+    <section class="shell final-cta">
+      <div class="kicker">Ready when you are</div>
+      <h2>Let the words land.</h2>
+      <p>Install Murmur from Havoc, configure your endpoint in Settings, and make the edit menu do more.</p>
+      <a class="button" href="https://havoc.app" target="_blank" rel="noreferrer">Open Havoc <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+
+  <footer class="shell">
+    <span>© <span id="year">2026</span> Murmur · Mason</span>
+    <nav aria-label="Footer navigation">
+      <a href="https://github.com/silentcloud/MurmurClip" target="_blank" rel="noreferrer">PopClip</a>
+      <a href="https://havoc.app" target="_blank" rel="noreferrer">Havoc</a>
+    </nav>
+  </footer>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>
